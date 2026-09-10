@@ -1,31 +1,48 @@
 import React, { useState } from "react";
-import { HiOutlineMail, HiOutlinePhone, HiOutlineLocationMarker } from "react-icons/hi";
+import {
+  HiOutlineMail,
+  HiOutlinePhone,
+  HiOutlineLocationMarker,
+} from "react-icons/hi";
 import { Container } from "../Container";
 import { SectionHeading } from "../SectionHeading";
-import { Button } from '../Button/Button'
+import emailjs from "@emailjs/browser";
 
 export const Contacts = () => {
-
-  const [formData, setFormData] = useState({ name: "", email: "", subject: "", message: "" });
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    message: "",
+  });
 
   const [errors, setErrors] = useState({});
+  const [sending, setSending] = useState(false);
 
+  // Handle Input Change
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    setFormData({
-      ...formData,
+    setFormData((prev) => ({
+      ...prev,
       [name]: value,
-    });
+    }));
+
+    setErrors((prev) => ({
+      ...prev,
+      [name]: "",
+    }));
   };
 
+  // Form Validation
   const validate = () => {
-    let newErrors = {};
+    const newErrors = {};
 
+    // Name validation
     if (!formData.name.trim()) {
       newErrors.name = "Name is required";
     }
 
+    // Email validation
     if (!formData.email.trim()) {
       newErrors.email = "Email is required";
     } else if (
@@ -34,10 +51,7 @@ export const Contacts = () => {
       newErrors.email = "Invalid email address";
     }
 
-    if (!formData.subject.trim()) {
-      newErrors.subject = "Subject is required";
-    }
-
+    // Message validation
     if (!formData.message.trim()) {
       newErrors.message = "Message is required";
     }
@@ -47,23 +61,52 @@ export const Contacts = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-
-  const handleSubmit = (e) => {
+  // Submit Form
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (validate()) {
-      // console.log(formData);
+    if (!validate()) {
+      return;
+    }
 
-      alert("Message Sent Successfully!");
+    setSending(true);
 
-      setFormData({ name: "", email: "", subject: "", message: "" });
+    try {
+      const response = await emailjs.send(
+        "service_layo2eo",
+        "template_f7uoeen",
+        {
+          name: formData.name,
+          email: formData.email,
+          message: formData.message,
+        },
+        "P_TPDUC3DtuyMYzCt"
+      );
+
+      console.log("EmailJS Success:", response);
+
+      alert("Message sent successfully!");
+
+      setFormData({
+        name: "",
+        email: "",
+        message: "",
+      });
+
       setErrors({});
+    } catch (error) {
+      console.error("EmailJS Error:", error);
+
+      alert("Failed to send message. Please try again.");
+    } finally {
+      setSending(false);
     }
   };
 
   return (
     <section id="contact">
       <Container>
+
         {/* Section Heading */}
         <div>
           <SectionHeading
@@ -72,7 +115,10 @@ export const Contacts = () => {
             peragraph="Feel free to contact me if you have any questions or project opportunities."
           />
         </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+
+          {/* Contact Information */}
           <div className="space-y-8">
 
             {/* Email */}
@@ -134,63 +180,74 @@ export const Contacts = () => {
 
           </div>
 
+          {/* Contact Form */}
           <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8">
 
             <form onSubmit={handleSubmit} className="space-y-5">
-              <input
-                type="text"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                placeholder="Your Name"
-                className="w-full border border-gray-300 rounded-lg px-5 py-3 outline-none focus:border-orange-500"
-              />
 
-              {errors.name && (
-                <p className="text-red-500 text-sm">{errors.name}</p>
-              )}
-
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                placeholder="Your Email"
-                className="w-full border border-gray-300 rounded-lg px-5 py-3 outline-none focus:border-orange-500"
-              />
-
-              {errors.email && (
-                <p className="text-red-500 text-sm">{errors.email}</p>
-              )}
-
-              <input
-                type="text"
-                name="subject"
-                value={formData.subject}
-                onChange={handleChange}
-                placeholder="Subject"
-                className="w-full border border-gray-300 rounded-lg px-5 py-3 outline-none focus:border-orange-500"
-              />
-
-              {errors.subject && (
-                <p className="text-red-500 text-sm">{errors.subject}</p>
-              )}
-
-              <textarea
-                rows="5"
-                name="message"
-                value={formData.message}
-                onChange={handleChange}
-                placeholder="Your Message"
-                className="w-full border border-gray-300 rounded-lg px-5 py-3 outline-none resize-none focus:border-orange-500"
-              />
-
-              {errors.message && (
-                <p className="text-red-500 text-sm">{errors.message}</p>
-              )}
-
+              {/* Name */}
               <div>
-                <Button type='submit'>Send Message</Button>
+                <input
+                  type="text"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  placeholder="Your Name"
+                  className="w-full border border-gray-300 rounded-lg px-5 py-3 outline-none focus:border-orange-500"
+                />
+
+                {errors.name && (
+                  <p className="text-red-500 text-sm mt-1">
+                    {errors.name}
+                  </p>
+                )}
+              </div>
+
+              {/* Email */}
+              <div>
+                <input
+                  type="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  placeholder="Your Email"
+                  className="w-full border border-gray-300 rounded-lg px-5 py-3 outline-none focus:border-orange-500"
+                />
+
+                {errors.email && (
+                  <p className="text-red-500 text-sm mt-1">
+                    {errors.email}
+                  </p>
+                )}
+              </div>
+
+              {/* Message */}
+              <div>
+                <textarea
+                  rows="5"
+                  name="message"
+                  value={formData.message}
+                  onChange={handleChange}
+                  placeholder="Your Message"
+                  className="w-full border border-gray-300 rounded-lg px-5 py-3 outline-none resize-none focus:border-orange-500"
+                />
+
+                {errors.message && (
+                  <p className="text-red-500 text-sm mt-1">
+                    {errors.message}
+                  </p>
+                )}
+              </div>
+
+              {/* Submit Button */}
+              <div>
+                <button
+                  type="submit"
+                  disabled={sending}
+                  className="bg-orange text-white px-6 py-3 rounded-lg hover:opacity-90 duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {sending ? "Sending..." : "Send Message"}
+                </button>
               </div>
 
             </form>
@@ -198,7 +255,8 @@ export const Contacts = () => {
           </div>
 
         </div>
+
       </Container>
     </section>
-  )
-}
+  );
+};

@@ -7,4 +7,4 @@ export const Contact = () => {
       <Contacts/>
     </div>
   )
-}
+};
